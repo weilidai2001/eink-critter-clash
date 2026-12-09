@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="A two-player creature card battle over the internet, made for black-and-white e-ink tablets and laptops.">
+  <title>Critter Clash</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main id="app" class="portrait">
+    <header id="bar">
+      <div id="room-line"></div>
+      <div id="status" aria-live="polite"></div>
+      <button type="button" id="menu-btn" hidden>Menu</button>
+    </header>
+
+    <section id="home" class="screen" hidden>
+      <div class="col">
+        <div class="title">
+          <img src="icons/icon.svg" alt="" width="84" height="84">
+          <h1>Critter Clash</h1>
+        </div>
+        <div id="home-art" class="art-row"></div>
+        <p class="lead">Pick a partner, build a team, and battle a friend on another device.</p>
+        <button type="button" class="big primary" data-go="host">Host a game</button>
+        <button type="button" class="big" data-go="join">Join a game</button>
+        <div class="two">
+          <button type="button" data-go="book">Critter book</button>
+          <button type="button" data-go="help">How to play</button>
+        </div>
+        <p class="small">Both devices need the internet. One hosts and gets a four-digit room code; the
+          other joins with it.</p>
+      </div>
+    </section>
+
+    <section id="join" class="screen" hidden>
+      <div class="col narrow">
+        <h2>Join a game</h2>
+        <p>Enter the room code shown on the other device.</p>
+        <div id="code-boxes" aria-live="polite"></div>
+        <div id="keypad"></div>
+        <button type="button" data-go="home">Back</button>
+      </div>
+    </section>
+
+    <section id="lobby" class="screen" hidden>
+      <div class="col">
+        <div id="lobby-host">
+          <p>On the other device open</p>
+          <p class="url" id="lobby-url"></p>
+          <p>tap <b>Join a game</b> and enter</p>
+          <div id="lobby-code" class="room-code"></div>
+          <h3>How long a game?</h3>
+          <div id="lobby-rules"></div>
+        </div>
+        <div id="lobby-guest">
+          <div id="guest-code" class="room-code"></div>
+          <p id="guest-note"></p>
+        </div>
+        <button type="button" data-go="leave">Cancel</button>
+      </div>
+    </section>
+
+    <section id="pick" class="screen" hidden>
+      <div class="col wide">
+        <h2 class="center">Choose your partner!</h2>
+        <div id="partners"></div>
+        <div id="pick-chart" class="chart"></div>
+        <p class="small center">Your partner's whole family is in your deck, with friends of every type.</p>
+      </div>
+    </section>
+
+    <section id="play" class="screen" hidden>
+      <div id="foe" class="side">
+        <div class="who" id="foe-info"></div>
+        <div class="team" id="foe-team"></div>
+      </div>
+      <div id="msg" aria-live="polite"></div>
+      <div id="mine" class="side">
+        <div class="who" id="my-info"></div>
+        <div class="team" id="my-team"></div>
+      </div>
+      <div id="hand-box">
+        <div class="who" id="hand-cap"></div>
+        <div id="hand"></div>
+      </div>
+    </section>
+
+    <section id="book" class="screen" hidden>
+      <div class="col wide">
+        <h2>Critter book</h2>
+        <div id="chart-book" class="chart"></div>
+        <div id="book-list"></div>
+        <button type="button" data-go="back">Back</button>
+      </div>
+    </section>
+
+    <section id="help" class="screen" hidden>
+      <div class="col prose">
+        <h2>How to play</h2>
+        <p><b>Connect.</b> One player taps <b>Host a game</b> and reads out the room code. The other
+          taps <b>Join a game</b> and types it in. Both devices need the internet.</p>
+        <p><b>Pick a partner</b>: Emberpup (fire), Spout (water) or Sproutcub (leaf). Then tap
+          creatures in your hand to put them on your team. The first one goes in front, and up to two
+          wait behind. Tap <b>Ready!</b></p>
+        <div id="chart-help" class="chart"></div>
+        <p><b>Your turn.</b> You get a new card. Tap a card to see what it can do:</p>
+        <ul>
+          <li><b>Add to team</b>: a creature joins your team, if there is room.</li>
+          <li><b>Grow</b>: a bigger creature goes on top of the one it grows from. It gets more
+            hearts and stronger moves.</li>
+          <li><b>Berry</b> heals 3 hearts. <b>Zap</b> gives 1 energy.</li>
+        </ul>
+        <p><b>Then attack or switch.</b> Your front creature gets one energy (a lightning bolt) every
+          turn. The small move is free; the big move costs energy. Each dot is one heart of damage, and a
+          move does <b>double</b> damage when its type beats the other creature's. Or tap a creature
+          behind and switch it in: that uses up your turn too.</p>
+        <p><b>Win</b> by knocking out creatures. Each knockout gives you a star; get enough stars and
+          you win. When your front creature is knocked out, you pick who goes in next.</p>
+        <p><b>On e-ink.</b> Nothing moves on screen. If the screen gets smudgy, use
+          <b>Menu → Clear ghosting</b>.</p>
+        <button type="button" data-go="back">Back</button>
+      </div>
+    </section>
+
+    <nav id="actions"></nav>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title"></h2>
+      <div class="modal-body"></div>
+      <div class="modal-buttons"></div>
+    </div>
+  </div>
+
+  <div id="flash" hidden></div>
+
+  <noscript><p class="noscript">This game needs JavaScript turned on.</p></noscript>
+</body>
+</html>

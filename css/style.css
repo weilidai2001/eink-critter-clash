@@ -1,0 +1,858 @@
+/* E-ink first: pure black and white, no animation, no hover, big targets.
+   Written for older WebViews too: no inset shorthand, aspect-ratio, min()/max() or flex gap.
+   Sizes are in rem; app.js sets the root font size so a whole battle fits the screen. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  animation: none !important;
+  transition: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #fff;
+  color: #000;
+  font: 700 18px/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-size: 1rem;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button {
+  font: inherit;
+  color: #000;
+  background: #fff;
+  border: 0.15rem solid #000;
+  border-radius: 0.5rem;
+  min-height: 2.8rem;
+  padding: 0 0.6rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Immediate tap feedback matters on a slow panel. */
+button:active,
+button.on,
+button.primary {
+  background: #000;
+  color: #fff;
+}
+
+button.primary:active {
+  background: #fff;
+  color: #000;
+}
+
+button:disabled,
+button.primary:disabled {
+  background: #fff;
+  color: #000;
+  border-style: dashed;
+  opacity: 1;
+  cursor: default;
+}
+
+button:focus {
+  outline: none;
+}
+
+button:focus-visible {
+  outline: 0.15rem solid #000;
+  outline-offset: 0.15rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+/* ---- icons ----------------------------------------------------------------------- */
+
+.ic {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.14em;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---- frame --------------------------------------------------------------------- */
+
+#app {
+  height: 100vh;
+  height: var(--app-h, 100vh);
+  padding: 0.4rem;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'bar' 'main' 'actions';
+  gap: 0.4rem;
+}
+
+#bar {
+  grid-area: bar;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'room menu' 'status menu';
+  align-items: center;
+  column-gap: 0.5rem;
+  padding: 0.2rem 0.3rem 0.2rem 0.7rem;
+  border: 0.15rem solid #000;
+  border-radius: 0.6rem;
+}
+
+#bar.on {
+  background: #000;
+  color: #fff;
+}
+
+#room-line {
+  grid-area: room;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#status {
+  grid-area: status;
+  font-size: 1.3rem;
+  line-height: 1.15;
+}
+
+#menu-btn {
+  grid-area: menu;
+  min-width: 4.4rem;
+}
+
+#bar.on #menu-btn {
+  border-color: #fff;
+}
+
+.screen {
+  grid-area: main;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+#actions {
+  grid-area: actions;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+#actions.n1 {
+  grid-template-columns: 1fr;
+}
+
+#actions.n3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+#actions button {
+  min-height: 3.4rem;
+  font-size: 1.1rem;
+  line-height: 1.1;
+  padding: 0.2rem 0.4rem;
+}
+
+/* ---- home, join, lobby, pick, book, help ----------------------------------------- */
+
+.col {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0.6rem 0.2rem 1.2rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.col.narrow {
+  max-width: 22rem;
+}
+
+.col.wide {
+  max-width: 48rem;
+}
+
+.center {
+  text-align: center;
+}
+
+.title {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.7rem;
+  margin-top: 0.4rem;
+}
+
+.title h1 {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.art-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.6rem;
+  padding: 0 1.5rem;
+}
+
+.lead {
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.small {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+button.big {
+  min-height: 3.8rem;
+  font-size: 1.3rem;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+#code-boxes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.digit {
+  display: block;
+  height: 4rem;
+  border: 0.2rem solid #000;
+  border-radius: 0.5rem;
+  font-size: 2.7rem;
+  line-height: 3.6rem;
+  text-align: center;
+}
+
+#keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+#keypad button {
+  min-height: 3.8rem;
+  font-size: 1.7rem;
+}
+
+#keypad [data-key='del'],
+#keypad [data-key='join'] {
+  font-size: 1.15rem;
+}
+
+.room-code {
+  font-size: 4.4rem;
+  line-height: 1;
+  letter-spacing: 0.5rem;
+  text-align: center;
+  padding: 0.7rem 0 0.6rem 0.5rem;
+  border: 0.2rem solid #000;
+  border-radius: 0.7rem;
+}
+
+#lobby-host,
+#lobby-guest {
+  display: grid;
+  gap: 0.6rem;
+}
+
+#lobby p {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+#lobby .url {
+  font-size: 1.2rem;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+#lobby h3 {
+  font-size: 1.1rem;
+  margin-top: 0.3rem;
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.3rem;
+}
+
+.seg button {
+  min-height: 3.4rem;
+  font-size: 1.05rem;
+  line-height: 1.15;
+  padding: 0.3rem 0.3rem;
+}
+
+.seg small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+#partners {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.partner {
+  display: block;
+  padding: 0.5rem 0.4rem 0.6rem;
+  border-width: 0.2rem;
+  border-radius: 0.8rem;
+}
+
+.partner .art {
+  margin: 0 auto 0.3rem;
+}
+
+.pname,
+.ptype {
+  display: block;
+  text-align: center;
+}
+
+.pname {
+  font-size: 1.25rem;
+}
+
+.ptype {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.partner:active .ic {
+  fill: #fff;
+}
+
+.chart {
+  padding: 0.3rem 0.5rem 0.5rem;
+  text-align: center;
+  border: 0.15rem solid #000;
+  border-radius: 0.6rem;
+  font-size: 1rem;
+}
+
+.chart span {
+  display: inline-block;
+  margin: 0.2rem 0.6rem 0;
+  white-space: nowrap;
+}
+
+.chart .ic {
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: -0.3em;
+}
+
+.prose p,
+.prose li {
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.prose ul {
+  padding-left: 1.3rem;
+}
+
+.prose b {
+  font-weight: 800;
+}
+
+#book-list h3 {
+  font-size: 1.3rem;
+  margin: 0.8rem 0 0.4rem;
+}
+
+.book-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.5rem;
+}
+
+.book-card .from {
+  font-size: 0.8rem;
+  font-weight: 600;
+  min-height: 1rem;
+  margin: 0.15rem 0 0 0.3rem;
+}
+
+/* ---- play ----------------------------------------------------------------------- */
+
+#play {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'foe' 'msg' 'mine' 'hand';
+  align-content: start;
+  gap: 0.4rem;
+  overflow: hidden;
+}
+
+/* Landscape: the message box sits beside the opponent, the hand beside your team. */
+.landscape #play {
+  grid-template-columns: 27.6rem minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'foe msg' 'mine hand';
+  column-gap: 0.8rem;
+}
+
+.landscape #msg {
+  margin-top: 1.6rem;
+}
+
+#foe {
+  grid-area: foe;
+}
+
+#mine {
+  grid-area: mine;
+}
+
+#msg {
+  grid-area: msg;
+  min-height: 3.6rem;
+  padding: 0.35rem 0.6rem;
+  border: 0.15rem solid #000;
+  border-radius: 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+}
+
+#msg p + p {
+  margin-top: 0.15rem;
+}
+
+#msg .notice,
+#msg .big-line {
+  font-weight: 800;
+}
+
+#msg .big-line {
+  font-size: 1.4rem;
+}
+
+#msg .mlist {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.2rem;
+}
+
+#hand-box {
+  grid-area: hand;
+  min-height: 0;
+}
+
+.who {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.5rem;
+  min-height: 1.4rem;
+  font-size: 1rem;
+}
+
+.who .stars .ic {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.who .cnt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.team {
+  display: grid;
+  grid-template-columns: 15rem 5.6rem 5.6rem;
+  gap: 0.4rem;
+  align-items: start;
+  margin-top: 0.2rem;
+}
+
+#foe-team {
+  grid-template-columns: 5.6rem 5.6rem 15rem;
+}
+
+.landscape .team {
+  justify-content: start;
+}
+
+/* The big card for the creature in front. */
+.front {
+  display: grid;
+  grid-template-columns: 6.6rem minmax(0, 1fr);
+  column-gap: 0.4rem;
+  min-height: 8.4rem;
+  padding: 0.3rem;
+  border: 0.2rem solid #000;
+  border-radius: 0.7rem;
+  background: #fff;
+}
+
+.front[data-slot],
+.front[data-team] {
+  cursor: pointer;
+}
+
+.front[data-sel] {
+  border-width: 0.35rem;
+  padding: 0.15rem;
+}
+
+.front.empty,
+.card.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.fart {
+  align-self: center;
+}
+
+.finfo {
+  min-width: 0;
+}
+
+.cname {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cname .ic {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.hp {
+  display: block;
+  margin-top: 0.15rem;
+}
+
+.hp .row {
+  display: block;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.hp .ic {
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-right: 0.08rem;
+}
+
+.en {
+  display: block;
+  margin-top: 0.1rem;
+  line-height: 1;
+}
+
+.en .ic {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.moves {
+  margin-top: 0.15rem;
+}
+
+/* A move: its name, then a dot per heart of damage and its energy cost underneath. */
+.move {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.move + .move {
+  margin-top: 0.12rem;
+}
+
+.move .mname {
+  display: block;
+}
+
+.move .ic {
+  width: 0.85em;
+  height: 0.85em;
+}
+
+.move .dots .ic {
+  margin-right: 0.05em;
+}
+
+.move .cost {
+  margin-left: 0.3em;
+}
+
+.move.strong .mname {
+  text-decoration: underline;
+}
+
+#msg .move {
+  font-size: 0.95rem;
+}
+
+#msg .move .mname {
+  display: inline;
+  margin-right: 0.3em;
+}
+
+#actions .move {
+  display: inline;
+  font-size: 1rem;
+  white-space: normal;
+}
+
+
+#actions .super {
+  display: block;
+  font-size: 0.8rem;
+}
+
+/* Small cards: in the hand and behind the front creature. Sized in em so the hand can shrink. */
+.card {
+  position: relative;
+  display: block;
+  width: 5.6em;
+  min-height: 8.4em;
+  padding: 0.25em 0.25em 0.3em;
+  border: 0.15em solid #000;
+  border-radius: 0.5em;
+  background: #fff;
+  color: #000;
+  text-align: left;
+  font-size: 1em;
+  line-height: 1.1;
+}
+
+button.card {
+  min-height: 8.4em;
+}
+
+/* No black flash on cards: the selected border is the feedback. */
+button.card:active,
+button.card.on {
+  background: #fff;
+  color: #000;
+}
+
+.card.sel {
+  border-width: 0.35em;
+  padding: 0.05em 0.05em 0.1em;
+}
+
+.card.dim {
+  border-style: dashed;
+}
+
+.card .cname {
+  font-size: 0.68em;
+  letter-spacing: -0.01em;
+}
+
+.card .cart {
+  position: relative;
+  display: block;
+  margin: 0.1em 0.15em;
+}
+
+/* The type sits in the picture's corner so the name gets the card's full width. */
+.card .ctype {
+  position: absolute;
+  top: -0.1em;
+  right: -0.2em;
+  line-height: 0;
+}
+
+.card .ctype .ic {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.card .hp .ic,
+.card .en .ic {
+  width: 0.78em;
+  height: 0.78em;
+  margin-right: 0.04em;
+}
+
+.card .ctext {
+  display: block;
+  font-size: 0.66em;
+  font-weight: 600;
+  line-height: 1.15;
+  margin-top: 0.1em;
+}
+
+.card .ctext .ic {
+  width: 1em;
+  height: 1em;
+}
+
+.card .badge {
+  position: absolute;
+  bottom: -0.2em;
+  left: -0.3em;
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0.15em;
+  border-radius: 50%;
+  background: #fff;
+  border: 0.12em solid #000;
+  line-height: 0;
+}
+
+.card .badge .ic {
+  width: 100%;
+  height: 100%;
+}
+
+#hand {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 5.6em);
+  gap: 0.4em;
+  margin-top: 0.2rem;
+  padding-top: 0.4em;
+}
+
+/* ---- modal ----------------------------------------------------------------------- */
+
+.modal {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem;
+  /* No tint: translucent grey dithers badly on e-ink. */
+  background: transparent;
+}
+
+.modal-box {
+  width: 28rem;
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  background: #fff;
+  border: 0.2rem solid #000;
+  border-radius: 0.7rem;
+  padding: 0.9rem 1rem 1rem;
+  box-shadow: 0.4rem 0.4rem 0 #000;
+}
+
+.modal h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.5rem;
+}
+
+.modal-body {
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.modal-body p {
+  margin: 0.5rem 0 0;
+}
+
+.modal-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.modal-buttons button {
+  min-height: 3.1rem;
+  font-size: 1.05rem;
+}
+
+.menu-list {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.menu-list button {
+  min-height: 3rem;
+  font-size: 1.05rem;
+  text-align: left;
+  padding: 0 0.8rem;
+}
+
+/* Full-screen flash to clear e-ink ghosting. */
+#flash {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  background: #000;
+}
+
+#flash.white {
+  background: #fff;
+}
+
+.noscript {
+  padding: 1.2rem;
+  font-size: 1.2rem;
+}
