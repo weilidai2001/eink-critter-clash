@@ -3,7 +3,7 @@
 // Every GitHub Pages project on this account shares one origin, and so one set of caches:
 // only ever delete our own old versions, never another app's.
 const PREFIX = 'critter-clash-';
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const ASSETS = [
   './',
   './index.html',

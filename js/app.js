@@ -728,21 +728,26 @@ function layout() {
   fitHand();
 }
 
-// Shrink the hand's cards until they fit: one row in portrait, the column's height in landscape.
+// Shrink the hand's cards until they fit the space left below the caption.
+// A grown creature's card (two rows of hearts, "grows from …") is taller than the others, so
+// measure the tallest card rather than assume; card sizes are in em, so it scales with the hand.
 function fitHand() {
   const hand = $('#hand');
   if ($('#play').hidden || !hand.children.length) return;
   const n = hand.children.length;
   const rem = parseFloat(document.documentElement.style.fontSize) || 16;
   const width = hand.clientWidth;
-  const landscape = $('#app').classList.contains('landscape');
-  const height = landscape ? $('#hand-box').clientHeight - $('#hand-cap').offsetHeight - 8 : 9 * rem;
+  const height = $('#hand-box').clientHeight - $('#hand-cap').offsetHeight - 0.2 * rem; // less #hand's margin
+  const now = parseFloat(hand.style.fontSize) || 1;
+  let tallest = 0;
+  for (let k = 0; k < n; k++) tallest = Math.max(tallest, hand.children[k].offsetHeight);
+  const ch = tallest / now + 2; // the tallest card at full size, and a little for rounding
   let s = 1;
   for (; s > 0.5; s -= 0.05) {
-    const cw = 6 * rem * s; // card width plus gap
-    const ch = 9 * rem * s;
-    const perRow = Math.max(1, Math.floor((width + 0.4 * rem * s) / cw));
-    if (Math.ceil(n / perRow) * ch <= height) break;
+    const gap = 0.4 * rem * s; // between cards, and #hand's padding on top
+    const perRow = Math.max(1, Math.floor((width + gap) / (5.6 * rem * s + gap)));
+    const rows = Math.ceil(n / perRow);
+    if (rows * (ch * s + gap) <= height) break;
   }
   const v = Math.round(s * 100) / 100 + 'em';
   if (hand.style.fontSize !== v) hand.style.fontSize = v;

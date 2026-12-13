@@ -418,9 +418,11 @@ button.big {
 
 /* ---- play ----------------------------------------------------------------------- */
 
+/* The hand gets the height that is left, and app.js sizes its cards to fit it. */
 #play {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
   grid-template-areas: 'foe' 'msg' 'mine' 'hand';
   align-content: start;
   gap: 0.4rem;
